@@ -127,7 +127,7 @@ Start talking to the bot! Start a new DM or thread and click the feedback button
 
 ### Linting and type checking
 
-CI runs both checks on Node.js 18, 20, and 22 (see `.github/workflows/lint.yml`).
+The `Lint` workflow in `.github/workflows/lint.yml` runs both checks on Node.js 18, 20, and 22 when GitHub Actions is enabled for the repository.
 
 ```sh
 # Run lint for code formatting and linting
