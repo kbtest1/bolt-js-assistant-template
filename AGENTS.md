@@ -14,7 +14,7 @@ npm run check      # tsc --checkJs on app.js
 
 `npm run check` runs `tsc --checkJs` on `app.js` and follows its imports, so every module that `app.js` reaches is type-checked. A new file that nothing imports is not checked.
 
-`.github/workflows/lint.yml` defines both checks on Node.js 18, 20, and 22, but this repository reports no workflow runs. Run both checks locally before you open a pull request.
+`.github/workflows/lint.yml` defines both checks on Node.js 18, 20, and 22. It runs on pull requests and on pushes to `main` when GitHub Actions is enabled for the repository; this repository reports no workflow runs, so run both checks locally before you open a pull request.
 
 ## Environment variables
 
