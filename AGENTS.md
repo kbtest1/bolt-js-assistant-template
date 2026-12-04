@@ -47,3 +47,9 @@ Register each new listener in the group's `index.js`:
 - When a listener handles a new event, add that bot event to `settings.event_subscriptions.bot_events` in `manifest.json`.
 - When the code calls a new Slack Web API method or event, add the bot scope it needs to `oauth_config.scopes.bot` in `manifest.json`.
 - When you change `manifest.json`, say in the pull request that the app must be updated or reinstalled in the Slack workspace for the change to take effect.
+
+## If an instruction here is wrong
+
+If a command in this file fails, or a path it names does not exist, and the working tree is at the commit the instruction was written for, report it.
+When your session has the `report_instruction_issue` tool, call it with `instruction_type` `repo_instruction_file`, `source` `AGENTS.md`, and `repo_id` `github.com/kbtest1/bolt-js-assistant-template`; include the file path, the line, the command that failed, and the observed output.
+If your session has no such tool, tell the user instead. File one report per wrong instruction. Do not rewrite `AGENTS.md` unless the task asks for it.
