@@ -64,10 +64,10 @@ After the Slack app has been created you're all set to configure the LLM provide
 
 #### Environment Variables
 
-Before you can run the app, you'll need to store some environment variables.
+Before you can run the app with `npm start`, you'll need to store some environment variables.
 
-1. Rename `.env.sample` to `.env`.
-2. Open your apps setting page from [this list](https://api.slack.com/apps), click _OAuth & Permissions_ in the left hand menu, then copy the _Bot User OAuth Token_ into your `.env` file under `SLACK_BOT_TOKEN`.
+1. Copy `.env.sample` to `.env`.
+2. Open your app's settings page from [this list](https://api.slack.com/apps), click _OAuth & Permissions_ in the left hand menu, then copy the _Bot User OAuth Token_ into your `.env` file under `SLACK_BOT_TOKEN`.
 
 ```sh
 SLACK_BOT_TOKEN=YOUR_SLACK_BOT_TOKEN
@@ -78,6 +78,10 @@ SLACK_BOT_TOKEN=YOUR_SLACK_BOT_TOKEN
 ```sh
 SLACK_APP_TOKEN=YOUR_SLACK_APP_TOKEN
 ```
+
+`SLACK_BOT_TOKEN` and `SLACK_APP_TOKEN` are commented out in `.env.sample` because the Slack CLI (`slack run`) supplies them. Uncomment both lines when you start the app with `npm start`.
+
+To use a Slack API base URL other than `https://slack.com/api`, set `SLACK_API_URL` in `.env`.
 
 #### Initializing the project
 
@@ -100,7 +104,7 @@ npm install
 Unlock the OpenAI models from your OpenAI account dashboard by clicking [create a new secret key](https://platform.openai.com/api-keys), then save your OpenAI key into the `.env` file as `OPENAI_API_KEY` like so:
 
 ```zsh
-OPENAI_API_KEY=YOUR_OPEN_API_KEY
+OPENAI_API_KEY=YOUR_OPENAI_API_KEY
 ```
 
 ## Development
@@ -121,11 +125,19 @@ npm start
 
 Start talking to the bot! Start a new DM or thread and click the feedback button when it responds.
 
-### Linting
+### Linting and type checking
 
-```zsh
+The `Lint` workflow in `.github/workflows/lint.yml` runs both checks on Node.js 18, 20, and 22 when GitHub Actions is enabled for the repository.
+
+```sh
 # Run lint for code formatting and linting
 npm run lint
+
+# Apply Biome formatting and safe fixes
+npm run lint:fix
+
+# Run the type checker
+npm run check
 ```
 
 ## Project Structure
@@ -136,21 +148,34 @@ npm run lint
 
 ### `app.js`
 
-`app.js` is the entry point for the application and is the file you'll run to start the server. This project aims to keep this file as thin as possible, primarily using it as a way to route inbound requests.
+`app.js` is the entry point for the application and the file that `npm start` runs. It reads the environment variables, opens a Socket Mode connection to Slack, and calls `registerListeners(app)` from `listeners/index.js`.
 
 ### `/listeners`
 
-Every incoming request is routed to a "listener". This directory groups each listener based on the Slack Platform feature used, so `/listeners/events` handles incoming events, `/listeners/shortcuts` would handle incoming [Shortcuts](https://docs.slack.dev/interactivity/implementing-shortcuts/) requests, and so on.
+Every incoming Slack event, action, or assistant request is routed to a "listener". This directory groups each listener by the Slack Platform feature used, and `listeners/index.js` registers the groups in `registerListeners`.
+
+**`/listeners/actions`**
+
+Handles Block Kit actions. `feedback.js` answers the `feedback` action of the feedback buttons; `index.js` registers each handler with `app.action`.
 
 **`/listeners/assistant`**
 
-Configures the new Slack Assistant features, providing a dedicated side panel UI for users to interact with the AI chatbot. This module includes:
+Configures the Slack Assistant features, providing a dedicated side panel UI for users to interact with the AI chatbot. This module includes:
 
 - The `assistant_thread_started.js` file, which responds to new app threads with a list of suggested prompts.
+- The `assistant_thread_context_changed.js` file, which saves the thread context when the user switches channels.
 - The `message.js` file, which responds to user messages sent to app threads or from the **Chat** and **History** tab with an LLM generated response.
+
+**`/listeners/events`**
+
+Handles Slack events. `app_mention.js` answers an `@`-mention with an LLM generated response; `index.js` registers each handler with `app.event`.
+
+**`/listeners/views`**
+
+Holds the Block Kit blocks that listeners attach to messages, such as `feedback_block.js`. This directory has no `index.js`; listeners import the block directly.
 
 ### `/agent`
 
-The `llm-caller.js` file calls the OpenAI API and streams the generated response into a Slack conversation.
+The `llm-caller.js` file calls the OpenAI API with the `gpt-4o-mini` model and streams the generated response into a Slack conversation.
 
-The `tools` directory contains app-specific functions for the LLM to call.
+The `tools` directory contains app-specific functions for the LLM to call, with their OpenAI tool definitions. `dice.js` is the example: `rollDice` and `rollDiceDefinition`.
