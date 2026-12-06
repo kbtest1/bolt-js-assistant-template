@@ -37,7 +37,16 @@ slack login
 
 #### Initializing the project
 
+Use the `kbtest1` path if you start from this repository; the `slack-samples` path is the upstream template.
+
 ```sh
+# This repository (fork)
+slack create my-bolt-js-assistant --template https://github.com/kbtest1/bolt-js-assistant-template
+cd my-bolt-js-assistant
+```
+
+```sh
+# Upstream template
 slack create my-bolt-js-assistant --template slack-samples/bolt-js-assistant-template
 cd my-bolt-js-assistant
 ```
@@ -85,7 +94,16 @@ To use a Slack API base URL other than `https://slack.com/api`, set `SLACK_API_U
 
 #### Initializing the project
 
+Use the `kbtest1` path if you start from this repository; the `slack-samples` path is the upstream template.
+
 ```sh
+# This repository (fork)
+git clone https://github.com/kbtest1/bolt-js-assistant-template.git my-bolt-js-assistant
+cd my-bolt-js-assistant
+```
+
+```sh
+# Upstream template
 git clone https://github.com/slack-samples/bolt-js-assistant-template.git my-bolt-js-assistant
 cd my-bolt-js-assistant
 ```
